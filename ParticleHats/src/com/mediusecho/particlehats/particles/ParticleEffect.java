@@ -19,12 +19,14 @@ public enum ParticleEffect {
 	BARRIER                (1,  35, (v) -> v.minor >= 8, "barrier", CompatibleMaterial.BARRIER),
 	BLOCK_CRACK            (2,  37, (v) -> true, "blockcrack", Material.DIAMOND_PICKAXE, ParticleProperty.BLOCK_DATA, "block"),
 	BLOCK_DUST             (3,  38, (v) -> v.minor >= 7, "blockdust", CompatibleMaterial.GUNPOWDER, ParticleProperty.BLOCK_DATA),
-	BUBBLE_COLUMN_UP       (4,  -1, (v) -> v.minor >= 13, CompatibleMaterial.HORN_CORAL),
+	BUBBLE_COLUMN_UP       (4,  -1, (v) -> v.minor >= 13, CompatibleMaterial.HORN_CORAL,
+			ParticleHats.versionInfo.supports(26, 4) ? ParticleProperty.FLOAT : ParticleProperty.NO_DATA),
 	BUBBLE_POP             (5,  -1, (v) -> v.minor >= 13, CompatibleMaterial.PURPLE_DYE),
 	CLOUD                  (6,  29, (v) -> true, "cloud", CompatibleMaterial.BONE_MEAL),
 	CRIT                   (7,  9, (v) -> true, "crit", Material.DIAMOND_CHESTPLATE),
 	CRIT_MAGIC             (8,  10, (v) -> true, "magicCrit", Material.DIAMOND_SWORD, "enchanted_hit"),
-	CURRENT_DOWN           (9,  -1, (v) -> v.minor >= 13, CompatibleMaterial.LAPIS_LAZULI),
+	CURRENT_DOWN           (9,  -1, (v) -> v.minor >= 13, CompatibleMaterial.LAPIS_LAZULI,
+			ParticleHats.versionInfo.supports(26, 4) ? ParticleProperty.FLOAT : ParticleProperty.NO_DATA),
 	DAMAGE_INDICATOR       (10, 44, (v) -> v.minor >= 9, "damageIndicator", Material.IRON_SWORD),
 	DRAGON_BREATH          (11, 42, (v) -> v.minor >= 9, "dragonbreath", CompatibleMaterial.DRAGON_HEAD, ParticleProperty.FLOAT),
 	DRIP_LAVA              (12, 19, (v) -> true, "dripLava", Material.LAVA_BUCKET, "dripping_lava"),
@@ -50,7 +52,7 @@ public enum ParticleEffect {
 	SMOKE_LARGE            (32, 12, (v) -> true, "largesmoke", CompatibleMaterial.BONE_MEAL, "large_smoke"),
 	SMOKE_NORMAL           (33, 11, (v) -> true, "smoke", Material.FLINT_AND_STEEL, "smoke"),
 	SNOW_SHOVEL            (34, 32, (v) -> true, Material.SNOW_BLOCK),
-	SNOWBALL               (35, 31, (v) -> true, "snowballpoof", CompatibleMaterial.SNOWBALL, "item_snowball"),
+	SNOWBALL               (35, 31, (v) -> v.supportsMax(26, 3), "snowballpoof", CompatibleMaterial.SNOWBALL, "item_snowball"),
 	SPELL                  (36, 13, (v) -> true, "spell", Material.POTION,
 			ParticleHats.versionInfo.supports(21, 9) ? ParticleProperty.SPELL : ParticleProperty.NO_DATA, "effect"),
 	SPELL_INSTANT          (37, 14, (v) -> true, "instantSpell", CompatibleMaterial.SPLASH_POTION,
@@ -170,7 +172,9 @@ public enum ParticleEffect {
 
 	RED_POPLAR_LEAVES(133, -1, (v) -> v.supports(26, 3), CompatibleMaterial.RED_POPLAR_LEAVES),
 	ORANGE_POPLAR_LEAVES(134, -1, (v) -> v.supports(26, 3), CompatibleMaterial.ORANGE_POPLAR_LEAVES),
-	YELLOW_POPLAR_LEAVES(135, -1, (v) -> v.supports(26, 3), CompatibleMaterial.YELLOW_POPLAR_LEAVES)
+	YELLOW_POPLAR_LEAVES(135, -1, (v) -> v.supports(26, 3), CompatibleMaterial.YELLOW_POPLAR_LEAVES),
+
+	FREEZING(136, -1, (v) -> v.supports(26, 4), CompatibleMaterial.ICE_BALL),
 	;
 	
 	private static final Map<String, ParticleEffect> particleNames   = new HashMap<String, ParticleEffect>();

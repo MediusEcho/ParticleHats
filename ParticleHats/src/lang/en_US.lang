@@ -16,7 +16,7 @@
 #                                                                           #
 #############################################################################
 
-version: 1.18
+version: 1.19
 
 # Called if there was an issue retrieving a message
 unknown: "&cUnknown Message"
@@ -585,6 +585,8 @@ particle_orange_poplar_leaves_name: "&bOrange Poplar Leaves"
 particle_orange_poplar_leaves_description: ""
 particle_yellow_poplar_leaves_name: "&bYellow Poplar Leaves"
 particle_yellow_poplar_leaves_description: ""
+particle_freezing_name: "&bFreezing"
+particle_freezing_description: ""
 
 
 ##########################

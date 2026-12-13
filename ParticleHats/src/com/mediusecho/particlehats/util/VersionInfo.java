@@ -13,4 +13,8 @@ public class VersionInfo {
     public boolean supports (int minor, int patch) {
         return this.minor > minor || (this.minor >= minor && this.patch >= patch);
     }
+
+    public boolean supportsMax(int minor, int patch) {
+        return this.minor < minor || (this.minor <= minor && this.patch <= patch);
+    }
 }
