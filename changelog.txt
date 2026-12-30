@@ -1,3 +1,9 @@
+4.10.0
+- Added support for 26.4
+- Added particles:
+  - FREEZING
+- Updated en_US.lang with new particle names & descriptions.
+
 4.9.0
 - Added support for 26.2 & 26.3
 - Added particles:
