@@ -2,6 +2,7 @@ package com.mediusecho.particlehats.listeners;
 
 import com.mediusecho.particlehats.ParticleHats;
 import com.mediusecho.particlehats.particles.Hat;
+import com.mediusecho.particlehats.player.EntityState;
 import com.mediusecho.particlehats.player.PlayerState;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -32,11 +33,12 @@ public class PlayerListener implements Listener {
 
     private void togglePlayerHats (Player player, boolean state)
     {
-        if (!plugin.hasEntityState(player)) {
+        EntityState entityState = plugin.getExistingEntityState(player.getUniqueId());
+        if (!(entityState instanceof PlayerState)) {
             return;
         }
 
-        PlayerState playerState = plugin.getPlayerState(player);
+        PlayerState playerState = (PlayerState)entityState;
         for (Hat hat : playerState.getActiveHats())
         {
             if (hat.isHidden() || hat.isVanished()) {

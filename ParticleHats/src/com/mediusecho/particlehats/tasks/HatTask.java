@@ -23,6 +23,7 @@ import java.util.List;
 public class HatTask extends BukkitRunnable {
 
     private final ParticleHats plugin;
+    private final EntityState ownerState;
     private final Entity entity;
     private final Hat hat;
 
@@ -30,19 +31,35 @@ public class HatTask extends BukkitRunnable {
     private boolean checkWorldPermission;
     private boolean essentialsVanishFlag;
 
+    private volatile boolean stopped = false;
+    private boolean started = false;
     private int ticks = 0;
 
     public HatTask (ParticleHats plugin, Entity entity, @NotNull Hat hat)
     {
+        this(plugin, null, entity, hat);
+        start();
+    }
+
+    public HatTask (ParticleHats plugin, EntityState ownerState, Entity entity, @NotNull Hat hat)
+    {
         this.plugin = plugin;
+        this.ownerState = ownerState;
         this.entity = entity;
         this.hat = hat;
 
         disabledWorlds = SettingsManager.DISABLED_WORLDS.getList();
         checkWorldPermission = SettingsManager.CHECK_WORLD_PERMISSION.getBoolean();
         essentialsVanishFlag = SettingsManager.FLAG_ESSENTIALS_VANISH.getBoolean();
+    }
 
-        runTaskTimerAsynchronously(plugin, 0, 1L);
+    public synchronized void start ()
+    {
+        if (!started && !stopped)
+        {
+            started = true;
+            runTaskTimerAsynchronously(plugin, 0, 1L);
+        }
     }
 
     public Hat getHat () {
@@ -59,19 +76,48 @@ public class HatTask extends BukkitRunnable {
     @Override
     public void run()
     {
-        // Skip this world if it is disabled
-        World world = entity.getWorld();
-        if (disabledWorlds.contains(world.getName())) {
+        if (stopped || entity == null)
+        {
+            stop();
             return;
         }
 
-        EntityState entityState = plugin.getEntityState(entity);
+        if (entity instanceof Player && !entity.hasMetadata("NPC") && !((Player)entity).isOnline())
+        {
+            stop();
+            return;
+        }
+
+        EntityState entityState = plugin.getExistingEntityState(entity.getUniqueId());
+        if (entityState == null || !entityState.isActive())
+        {
+            stop();
+            return;
+        }
+
+        if (ownerState != null && (entityState != ownerState || !entityState.hasHatTask(this)))
+        {
+            stop();
+            return;
+        }
+
+        // Skip this world if it is disabled
+        World world = entity.getWorld();
+        if (world == null || disabledWorlds.contains(world.getName())) {
+            return;
+        }
 
         // Handle player checks
         if (entityState instanceof PlayerState)
         {
             PlayerState playerState = (PlayerState)entityState;
             Player player = playerState.getOwner();
+
+            if (player == null || !player.isOnline())
+            {
+                stop();
+                return;
+            }
 
             // Make sure the player has permission for this world
             if (checkWorldPermission)
@@ -107,11 +153,15 @@ public class HatTask extends BukkitRunnable {
         }
     }
 
-    public void stop ()
+    public synchronized void stop ()
     {
-        try {
-            cancel();
-        } catch (Exception ignored) {}
+        stopped = true;
+        if (started)
+        {
+            try {
+                cancel();
+            } catch (Exception ignored) {}
+        }
     }
 
     private void checkHat (@NotNull EntityState entityState, @NotNull Hat hat, boolean checkNode)

@@ -276,6 +276,13 @@ public class ParticleHats extends JavaPlugin {
 			menuTask.cancel();
 			promptTask.cancel();
 			entityTask.cancel();
+
+			for (EntityState es : entityState.values())
+			{
+				es.invalidate();
+				es.clearActiveHats();
+			}
+			entityState.clear();
 		}
 	}
 	
@@ -384,41 +391,58 @@ public class ParticleHats extends JavaPlugin {
 	public PlayerState getNewPlayerState (Player player)
 	{
 		UUID id = player.getUniqueId();
-		removePlayerState(id);
-		
-		return (PlayerState)getEntityState(player);
+		PlayerState newState = new PlayerState(player);
+		EntityState previous = entityState.put(id, newState);
+		if (previous != null)
+		{
+			previous.invalidate();
+			previous.clearActiveHats();
+		}
+		return newState;
 	}
 	
 	public EntityState getEntityState (Entity entity, int entityID)
 	{
 		UUID id = entity.getUniqueId();
-		
-		if (entityState.containsKey(id)) {
-			return entityState.get(id);
-		}
-		
-		if (entity instanceof Player)
+		return entityState.computeIfAbsent(id, key ->
 		{
-			EntityState eState;
-			
-			if (entity.hasMetadata("NPC")) {
-				eState = new EntityState(entity, entityID);
-			} else {
-				eState = new PlayerState((Player)entity);
+			if (entity instanceof Player && !entity.hasMetadata("NPC")) {
+				return new PlayerState((Player)entity);
 			}
-			
-			entityState.put(id, eState);
-			return eState;
-		}
-		
-		EntityState eState = new EntityState(entity, entityID);
-		
-		entityState.put(id, eState);
-		return eState;
+			return new EntityState(entity, entityID);
+		});
 	}
 	
 	public EntityState getEntityState (Entity entity) {
 		return getEntityState(entity, -1);
+	}
+
+	/**
+	 * Returns an existing EntityState for this UUID without creating a new one
+	 * @param id
+	 * @return
+	 */
+	public EntityState getExistingEntityState (UUID id) {
+		return entityState.get(id);
+	}
+
+	/**
+	 * Checks whether the given EntityState is still the current registered state for this UUID
+	 * @param id
+	 * @param expected
+	 * @return
+	 */
+	public boolean isCurrentEntityState (UUID id, EntityState expected) {
+		return expected != null && entityState.get(id) == expected;
+	}
+
+	/**
+	 * Atomically removes and returns the EntityState registered for this UUID, or null if none exists
+	 * @param id
+	 * @return
+	 */
+	public EntityState detachEntityState (UUID id) {
+		return entityState.remove(id);
 	}
 	
 	/**
@@ -441,8 +465,19 @@ public class ParticleHats extends JavaPlugin {
 	public void removePlayerState (UUID id)
 	{
 		EntityState es = entityState.remove(id);
-		if (es != null) {
+		if (es != null)
+		{
+			es.invalidate();
 			es.clearActiveHats();
+		}
+	}
+
+	public void removePlayerState (UUID id, EntityState expected)
+	{
+		if (expected != null && entityState.remove(id, expected))
+		{
+			expected.invalidate();
+			expected.clearActiveHats();
 		}
 	}
 	

@@ -3,11 +3,13 @@ package com.mediusecho.particlehats.tasks;
 import com.mediusecho.particlehats.ParticleHats;
 import com.mediusecho.particlehats.managers.SettingsManager;
 import com.mediusecho.particlehats.player.EntityState;
+import com.mediusecho.particlehats.player.PlayerState;
 import com.mediusecho.particlehats.player.PlayerState.AFKState;
 import com.mediusecho.particlehats.player.PlayerState.PVPState;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.Collection;
@@ -39,8 +41,20 @@ public class EntityTask extends BukkitRunnable {
 			{
 				Entity entity = entityState.getOwner();
 				
-				if (entity == null) {
+				if (entity == null)
+				{
+					core.removePlayerState(entityState.getOwnerID(), entityState);
 					continue;
+				}
+
+				if (entityState instanceof PlayerState)
+				{
+					Player player = ((PlayerState)entityState).getOwner();
+					if (player == null || !player.isOnline())
+					{
+						core.removePlayerState(entityState.getOwnerID(), entityState);
+						continue;
+					}
 				}
 				
 				// Skip this entity if they don't have any hats
@@ -50,7 +64,7 @@ public class EntityTask extends BukkitRunnable {
 				
 				// Skip this world if it is disabled
 				World world = entity.getWorld();
-				if (disabledWorlds.contains(world.getName())) {
+				if (world == null || disabledWorlds.contains(world.getName())) {
 					continue;
 				}
 				
