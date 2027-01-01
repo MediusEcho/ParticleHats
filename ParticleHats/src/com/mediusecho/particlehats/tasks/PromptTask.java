@@ -40,6 +40,11 @@ public class PromptTask extends BukkitRunnable {
 				if (!(entityState instanceof PlayerState)) {
 					continue;
 				}
+
+				Player player = (Player)entity;
+				if (!player.isOnline()) {
+					continue;
+				}
 				
 				PlayerState playerState = (PlayerState)entityState;
 				MetaState metaState = playerState.getMetaState();

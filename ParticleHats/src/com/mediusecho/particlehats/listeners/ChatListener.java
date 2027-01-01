@@ -15,6 +15,7 @@ import com.mediusecho.particlehats.ParticleHats;
 import com.mediusecho.particlehats.editor.EditorMenuManager;
 import com.mediusecho.particlehats.editor.MetaState;
 import com.mediusecho.particlehats.managers.SettingsManager;
+import com.mediusecho.particlehats.player.EntityState;
 import com.mediusecho.particlehats.player.PlayerState;
 import com.mediusecho.particlehats.ui.MenuManager;
 
@@ -39,7 +40,12 @@ public class ChatListener implements Listener {
 		if (SettingsManager.EDITOR_USE_ACTION_BAR.getBoolean())
 		{
 			Player player = event.getPlayer();
-			PlayerState playerState = core.getPlayerState(player);
+			EntityState entityState = core.getExistingEntityState(player.getUniqueId());
+			if (!(entityState instanceof PlayerState)) {
+				return;
+			}
+
+			PlayerState playerState = (PlayerState)entityState;
 			
 			if (playerState.hasMenuManager())
 			{

@@ -10,6 +10,7 @@ import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.inventory.ItemStack;
 
 import com.mediusecho.particlehats.ParticleHats;
+import com.mediusecho.particlehats.player.EntityState;
 import com.mediusecho.particlehats.player.PlayerState;
 
 public class InventoryListener implements Listener {
@@ -33,7 +34,12 @@ public class InventoryListener implements Listener {
 		if (item != null && item.getType() != Material.AIR)
 		{
 			Player player = (Player)event.getWhoClicked();
-			PlayerState playerState = core.getPlayerState(player);
+			EntityState entityState = core.getExistingEntityState(player.getUniqueId());
+			if (!(entityState instanceof PlayerState)) {
+				return;
+			}
+
+			PlayerState playerState = (PlayerState)entityState;
 			
 			if (playerState.hasMenuManager())
 			{
@@ -55,7 +61,12 @@ public class InventoryListener implements Listener {
 			return;
 		}
 		
-		PlayerState playerState = core.getPlayerState(player);
+		EntityState entityState = core.getExistingEntityState(player.getUniqueId());
+		if (!(entityState instanceof PlayerState)) {
+			return;
+		}
+
+		PlayerState playerState = (PlayerState)entityState;
 		
 		if (playerState.hasMenuManager()) {
 			playerState.getMenuManager().onInventoryClose(event);
@@ -70,7 +81,12 @@ public class InventoryListener implements Listener {
 		}
 		
 		Player player = (Player)event.getPlayer();
-		PlayerState playerState = core.getPlayerState(player);
+		EntityState entityState = core.getExistingEntityState(player.getUniqueId());
+		if (!(entityState instanceof PlayerState)) {
+			return;
+		}
+
+		PlayerState playerState = (PlayerState)entityState;
 		
 		if (playerState.hasMenuManager()) {
 			playerState.getMenuManager().onInventoryOpen(event);

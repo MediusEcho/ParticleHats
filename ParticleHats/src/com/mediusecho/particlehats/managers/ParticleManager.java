@@ -87,7 +87,11 @@ public class ParticleManager
 	}
 	
 	public boolean equipHat (Player player, Hat hat, boolean showEquipMessage)
-	{	
+	{
+		if (player == null || !player.isOnline()) {
+			return false;
+		}
+
 		PlayerState playerState = core.getPlayerState(player);
 		
 		String worldName = player.getWorld().getName().toLowerCase();

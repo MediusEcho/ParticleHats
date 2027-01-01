@@ -9,6 +9,7 @@ import org.kitteh.vanish.event.VanishStatusChangeEvent;
 import com.mediusecho.particlehats.ParticleHats;
 import com.mediusecho.particlehats.hooks.VanishHook;
 import com.mediusecho.particlehats.particles.Hat;
+import com.mediusecho.particlehats.player.EntityState;
 import com.mediusecho.particlehats.player.PlayerState;
 
 public class VanishNoPacketHook implements VanishHook, Listener {
@@ -41,7 +42,12 @@ public class VanishNoPacketHook implements VanishHook, Listener {
 	@EventHandler (priority = EventPriority.MONITOR)
 	public void onVanishToggle (VanishStatusChangeEvent event)
 	{
-		PlayerState playerState = core.getPlayerState(event.getPlayer());
+		EntityState entityState = core.getExistingEntityState(event.getPlayer().getUniqueId());
+		if (!(entityState instanceof PlayerState)) {
+			return;
+		}
+
+		PlayerState playerState = (PlayerState)entityState;
 		boolean vanished = event.isVanishing();
 		
 		for (Hat hat : playerState.getActiveHats())

@@ -2,6 +2,7 @@ package com.mediusecho.particlehats.tasks;
 
 import java.util.Collection;
 
+import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import com.mediusecho.particlehats.ParticleHats;
@@ -33,6 +34,11 @@ public class MenuTask extends BukkitRunnable {
 				}
 				
 				PlayerState playerState = (PlayerState)entityState;
+				Player owner = playerState.getOwner();
+				if (owner == null || !owner.isOnline()) {
+					continue;
+				}
+
 				if (!playerState.hasMenuManager()) {
 					continue;
 				}

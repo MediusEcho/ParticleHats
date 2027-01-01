@@ -8,6 +8,7 @@ import org.bukkit.event.Listener;
 import com.mediusecho.particlehats.ParticleHats;
 import com.mediusecho.particlehats.hooks.VanishHook;
 import com.mediusecho.particlehats.particles.Hat;
+import com.mediusecho.particlehats.player.EntityState;
 import com.mediusecho.particlehats.player.PlayerState;
 
 import de.myzelyam.api.vanish.PlayerHideEvent;
@@ -41,7 +42,12 @@ public class SuperVanishHook implements Listener, VanishHook {
 	{
 		if (!event.isCancelled())
 		{
-			PlayerState playerState = core.getPlayerState(event.getPlayer());
+			EntityState entityState = core.getExistingEntityState(event.getPlayer().getUniqueId());
+			if (!(entityState instanceof PlayerState)) {
+				return;
+			}
+
+			PlayerState playerState = (PlayerState)entityState;
 			for (Hat hat : playerState.getActiveHats()) {
 				hat.setVanished(true);
 			}
@@ -53,7 +59,12 @@ public class SuperVanishHook implements Listener, VanishHook {
 	{
 		if (!event.isCancelled())
 		{
-			PlayerState playerState = core.getPlayerState(event.getPlayer());
+			EntityState entityState = core.getExistingEntityState(event.getPlayer().getUniqueId());
+			if (!(entityState instanceof PlayerState)) {
+				return;
+			}
+
+			PlayerState playerState = (PlayerState)entityState;
 			for (Hat hat : playerState.getActiveHats())
 			{
 				hat.setVanished(false);

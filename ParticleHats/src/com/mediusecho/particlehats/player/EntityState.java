@@ -14,6 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 
 public class EntityState {
@@ -32,6 +33,7 @@ public class EntityState {
 	private long lastCombatTime = 0L;
 
 	protected List<HatTask> activeHats;
+	private volatile boolean active = true;
 
 	public EntityState (@NotNull Entity entity, int id)
 	{
@@ -39,7 +41,31 @@ public class EntityState {
 		ownerID = entity.getUniqueId();
 		this.id = id;
 
-		activeHats = new ArrayList<>();
+		activeHats = new CopyOnWriteArrayList<>();
+	}
+
+	/**
+	 * Returns true while this EntityState is still active and registered
+	 * @return
+	 */
+	public boolean isActive () {
+		return active;
+	}
+
+	/**
+	 * Marks this EntityState as inactive so no further hats or particle tasks can run for it
+	 */
+	public void invalidate () {
+		active = false;
+	}
+
+	/**
+	 * Checks whether the given HatTask is currently tracked by this EntityState
+	 * @param hatTask
+	 * @return
+	 */
+	public boolean hasHatTask (HatTask hatTask) {
+		return activeHats.contains(hatTask);
 	}
 	
 	/**
@@ -84,15 +110,19 @@ public class EntityState {
 			player = (Player)owner;
 		}
 
-		for (HatTask hatTask : activeHats)
-		{
-			if (player != null) {
-				hatTask.getHat().unequip(player);
-			}
-			hatTask.stop();
-		}
-
+		List<HatTask> tasksToStop = new ArrayList<>(activeHats);
 		activeHats.clear();
+
+		for (HatTask hatTask : tasksToStop)
+		{
+			hatTask.stop();
+			if (player != null)
+			{
+				try {
+					hatTask.getHat().unequip(player);
+				} catch (Exception ignored) {}
+			}
+		}
 	}
 
 	/**
@@ -143,8 +173,27 @@ public class EntityState {
 	 * Adds a hat this this players active hat list
 	 * @param hat
 	 */
-	public void addHat (Hat hat) {
-		activeHats.add(new HatTask(ParticleHats.instance, owner, hat));
+	public void addHat (Hat hat)
+	{
+		if (!active) {
+			return;
+		}
+
+		if (this instanceof PlayerState && !((Player)owner).isOnline()) {
+			return;
+		}
+
+		HatTask hatTask = new HatTask(ParticleHats.instance, this, owner, hat);
+		activeHats.add(hatTask);
+
+		if (!active || (this instanceof PlayerState && !((Player)owner).isOnline()))
+		{
+			activeHats.remove(hatTask);
+			hatTask.stop();
+			return;
+		}
+
+		hatTask.start();
 	}
 
 	public void removeHat (int index)
@@ -152,10 +201,10 @@ public class EntityState {
 		HatTask hatTask = activeHats.remove(index);
 		if (hatTask != null)
 		{
+			hatTask.stop();
 			if (owner instanceof Player) {
 				hatTask.getHat().unequip((Player)owner);
 			}
-			hatTask.stop();
 		}
 	}
 
@@ -165,10 +214,10 @@ public class EntityState {
 		if (hatTask != null)
 		{
 			activeHats.remove(hatTask);
+			hatTask.stop();
 			if (owner instanceof Player) {
 				hatTask.getHat().unequip((Player)owner);
 			}
-			hatTask.stop();
 		}
 	}
 	

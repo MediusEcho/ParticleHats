@@ -150,8 +150,15 @@ public class Hat {
 	 */
 	private void startedDisplayingParticles (Entity entity)
 	{
-		if (entity instanceof Player) {
-			PlayerUtil.runNextTick(() -> equip((Player)entity));
+		if (entity instanceof Player)
+		{
+			Player player = (Player)entity;
+			PlayerUtil.runNextTick(() ->
+			{
+				if (player.hasMetadata("NPC") || player.isOnline()) {
+					equip(player);
+				}
+			});
 		}
 	}
 
